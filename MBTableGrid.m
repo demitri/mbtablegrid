@@ -1401,9 +1401,7 @@ NSString *MBTableGridRowDataType = @"mbtablegrid.pasteboard.row";
 		return idx < numberOfRows;
 	}];
 	// (indexes are only ever removed here, so a changed count means a changed selection)
-	if ([selectedColumnIndexes count] != selectedColumnCount || [selectedRowIndexes count] != selectedRowCount) {
-		[[NSNotificationCenter defaultCenter] postNotificationName:MBTableGridDidChangeSelectionNotification object:self];
-	}
+	BOOL selectionChanged = ([selectedColumnIndexes count] != selectedColumnCount || [selectedRowIndexes count] != selectedRowCount);
     
     [self populateColumnInfo];
 
@@ -1463,6 +1461,11 @@ NSString *MBTableGridRowDataType = @"mbtablegrid.pasteboard.row";
 	[self.contentView setNeedsDisplay:YES];
 	[self.columnHeaderView setNeedsDisplay:YES];
 	[self.rowHeaderView setNeedsDisplay:YES];
+
+	// notify after the grid describes the new table, so observers see its geometry
+	if (selectionChanged) {
+		[[NSNotificationCenter defaultCenter] postNotificationName:MBTableGridDidChangeSelectionNotification object:self];
+	}
 }
 
 #pragma mark Layout Support
