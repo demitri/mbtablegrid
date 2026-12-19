@@ -497,6 +497,35 @@ NSString *MBTableGridRowDataType = @"mbtablegrid.pasteboard.row";
     if ([self.delegate respondsToSelector:@selector(tableGrid:copyCellsAtColumns:rows:)]) {
 		[self.delegate tableGrid:self copyCellsAtColumns:selectedColumns rows:selectedRows];
 	}
+	else {
+		// The delegate doesn't copy, so copy the selected cells as tab-separated text,
+		// one line per row (each value as its description, so non-strings copy too).
+		if ([selectedColumns count] == 0 || [selectedRows count] == 0) {
+			NSBeep();
+			return;
+		}
+
+		NSMutableString *string = [NSMutableString string];
+		for (NSUInteger row = [selectedRows firstIndex]; row != NSNotFound; row = [selectedRows indexGreaterThanIndex:row]) {
+			for (NSUInteger column = [selectedColumns firstIndex]; column != NSNotFound; column = [selectedColumns indexGreaterThanIndex:column]) {
+				id value = [self _objectValueForColumn:column row:row];
+				if (value) {
+					[string appendString:[value description]];
+				}
+				if (column != [selectedColumns lastIndex]) {
+					[string appendString:@"\t"];
+				}
+			}
+			if (row != [selectedRows lastIndex]) {
+				[string appendString:@"\n"];
+			}
+		}
+
+		NSPasteboard *pboard = [NSPasteboard generalPasteboard];
+		[pboard declareTypes:@[NSPasteboardTypeTabularText, NSPasteboardTypeString] owner:nil];
+		[pboard setString:string forType:NSPasteboardTypeTabularText];
+		[pboard setString:string forType:NSPasteboardTypeString];
+	}
 }
 
 - (void)paste:(id)sender {
