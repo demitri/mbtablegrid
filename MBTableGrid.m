@@ -551,6 +551,12 @@ NSString *MBTableGridRowDataType = @"mbtablegrid.pasteboard.row";
 	NSUInteger column = [self.selectedColumnIndexes firstIndex];
 	NSUInteger row = [self.selectedRowIndexes firstIndex];
 
+	// There is nothing to move without a selection
+	if (column == NSNotFound || row == NSNotFound) {
+		NSBeep();
+		return;
+	}
+
 	// Accomodate for the sticky edges
 	if (stickyColumnEdge == MBTableGridRightEdge) {
 		column = [self.selectedColumnIndexes lastIndex];
@@ -594,6 +600,12 @@ NSString *MBTableGridRowDataType = @"mbtablegrid.pasteboard.row";
 	NSUInteger firstRow = [self.selectedRowIndexes firstIndex];
 	NSUInteger lastRow = [self.selectedRowIndexes lastIndex];
 
+	// There is nothing to extend without a selection
+	if (firstRow == NSNotFound || [self.selectedColumnIndexes count] == 0) {
+		NSBeep();
+		return;
+	}
+
 	// If there is only one row selected, change the sticky edge to the bottom
 	if ([self.selectedRowIndexes count] == 1) {
 		stickyRowEdge = MBTableGridBottomEdge;
@@ -615,7 +627,7 @@ NSString *MBTableGridRowDataType = @"mbtablegrid.pasteboard.row";
 
 	NSUInteger column = [self.selectedColumnIndexes firstIndex];
 
-	if (firstRow - 1 > 0) {
+	if (firstRow > 1) { // ("firstRow - 1 > 0" underflows when firstRow is 0)
 		NSRect cellRect = [self frameOfCellAtColumn:column row:firstRow - 1];
 		cellRect = [self convertRect:cellRect toView:contentScrollView.contentView];
 		if (!NSContainsRect(self.contentView.visibleRect, cellRect)) {
@@ -632,6 +644,12 @@ NSString *MBTableGridRowDataType = @"mbtablegrid.pasteboard.row";
 	NSUInteger column = [self.selectedColumnIndexes firstIndex];
 	NSUInteger row = [self.selectedRowIndexes firstIndex];
 
+	// There is nothing to move without a selection
+	if (column == NSNotFound || row == NSNotFound) {
+		NSBeep();
+		return;
+	}
+
 	// Accomodate for the sticky edges
 	if (stickyColumnEdge == MBTableGridRightEdge) {
 		column = [self.selectedColumnIndexes lastIndex];
@@ -641,7 +659,8 @@ NSString *MBTableGridRowDataType = @"mbtablegrid.pasteboard.row";
 	}
 
 	// If we're already at the last row, do nothing
-	if (row >= (_numberOfRows - 1))
+	// (written as "row + 1" since "_numberOfRows - 1" underflows with no rows)
+	if (row + 1 >= _numberOfRows)
 		return;
 
 	// If the Shift key was not held, move the selection
@@ -660,13 +679,19 @@ NSString *MBTableGridRowDataType = @"mbtablegrid.pasteboard.row";
 	NSUInteger firstRow = [self.selectedRowIndexes firstIndex];
 	NSUInteger lastRow = [self.selectedRowIndexes lastIndex];
 
+	// There is nothing to extend without a selection
+	if (firstRow == NSNotFound || [self.selectedColumnIndexes count] == 0) {
+		NSBeep();
+		return;
+	}
+
 	// If there is only one row selected, change the sticky edge to the top
 	if ([self.selectedRowIndexes count] == 1) {
 		stickyRowEdge = MBTableGridTopEdge;
 	}
 
 	// We can't expand past the last row
-	if (stickyRowEdge == MBTableGridTopEdge && lastRow >= (_numberOfRows - 1))
+	if (stickyRowEdge == MBTableGridTopEdge && lastRow + 1 >= _numberOfRows)
 		return;
 
 	if (stickyRowEdge == MBTableGridTopEdge) {
@@ -698,6 +723,12 @@ NSString *MBTableGridRowDataType = @"mbtablegrid.pasteboard.row";
 - (void)moveLeft:(id)sender {
 	NSUInteger column = [self.selectedColumnIndexes firstIndex];
 	NSUInteger row = [self.selectedRowIndexes firstIndex];
+
+	// There is nothing to move without a selection
+	if (column == NSNotFound || row == NSNotFound) {
+		NSBeep();
+		return;
+	}
 
 	// Accomodate for the sticky edges
 	if (stickyColumnEdge == MBTableGridRightEdge) {
@@ -744,6 +775,12 @@ NSString *MBTableGridRowDataType = @"mbtablegrid.pasteboard.row";
 	NSUInteger firstColumn = [self.selectedColumnIndexes firstIndex];
 	NSUInteger lastColumn = [self.selectedColumnIndexes lastIndex];
 
+	// There is nothing to extend without a selection
+	if (firstColumn == NSNotFound || [self.selectedRowIndexes count] == 0) {
+		NSBeep();
+		return;
+	}
+
 	// If there is only one column selected, change the sticky edge to the right
 	if ([self.selectedColumnIndexes count] == 1) {
 		stickyColumnEdge = MBTableGridRightEdge;
@@ -783,6 +820,12 @@ NSString *MBTableGridRowDataType = @"mbtablegrid.pasteboard.row";
 	NSUInteger column = [self.selectedColumnIndexes firstIndex];
 	NSUInteger row = [self.selectedRowIndexes firstIndex];
 
+	// There is nothing to move without a selection
+	if (column == NSNotFound || row == NSNotFound) {
+		NSBeep();
+		return;
+	}
+
 	// Accomodate for the sticky edges
 	if (stickyColumnEdge == MBTableGridRightEdge) {
 		column = [self.selectedColumnIndexes lastIndex];
@@ -792,8 +835,9 @@ NSString *MBTableGridRowDataType = @"mbtablegrid.pasteboard.row";
 	}
 
 	// If we're already at the last column, move down and to the leftmost column
-	if (column >= (_numberOfColumns - 1)) {
-		if(row < (_numberOfRows - 1)) {
+	// (written as "+ 1" since "count - 1" underflows with no columns or rows)
+	if (column + 1 >= _numberOfColumns) {
+		if(row + 1 < _numberOfRows) {
 			self.selectedColumnIndexes = [NSIndexSet indexSetWithIndex:0];
 			self.selectedRowIndexes = [NSIndexSet indexSetWithIndex:row+1];
 		}
@@ -827,13 +871,19 @@ NSString *MBTableGridRowDataType = @"mbtablegrid.pasteboard.row";
 	NSUInteger firstColumn = [self.selectedColumnIndexes firstIndex];
 	NSUInteger lastColumn = [self.selectedColumnIndexes lastIndex];
 
+	// There is nothing to extend without a selection
+	if (firstColumn == NSNotFound || [self.selectedRowIndexes count] == 0) {
+		NSBeep();
+		return;
+	}
+
 	// If there is only one column selected, change the sticky edge to the right
 	if ([self.selectedColumnIndexes count] == 1) {
 		stickyColumnEdge = MBTableGridLeftEdge;
 	}
 
 	// We can't expand past the last column
-	if (stickyColumnEdge == MBTableGridLeftEdge && lastColumn >= (_numberOfColumns - 1))
+	if (stickyColumnEdge == MBTableGridLeftEdge && lastColumn + 1 >= _numberOfColumns)
 		return;
 
 	if (stickyColumnEdge == MBTableGridLeftEdge) {
