@@ -411,6 +411,7 @@ NSString* kAutosavedColumnHiddenKey = @"AutosavedColumnHidden";
 		}
 		
         isResizing = NO;
+        canResize = NO; // mouseExited: may never come after a resize (the tracking areas are rebuilt as the column redraws)
 		
         [self.window enableCursorRects];
         [self.window resetCursorRects];
