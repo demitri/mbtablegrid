@@ -1236,6 +1236,10 @@ NSString *MBTableGridRowDataType = @"mbtablegrid.pasteboard.row";
 			// Get the index to move the columns to
 			NSUInteger dropColumn = [self _dropColumnForPoint:mouseLocation];
 
+			if (dropColumn == NSNotFound) {
+				return NO;
+			}
+
 			// Tell the data source to move the columns
 			BOOL didDrag = [self.dataSource tableGrid:self moveColumns:draggedColumns toIndex:dropColumn];
 
@@ -1270,6 +1274,10 @@ NSString *MBTableGridRowDataType = @"mbtablegrid.pasteboard.row";
 
 			// Get the index to move the rows to
 			NSUInteger dropRow = [self _dropRowForPoint:mouseLocation];
+
+			if (dropRow == NSNotFound) {
+				return NO;
+			}
 
 			// Tell the data source to move the rows
 			BOOL didDrag = [self.dataSource tableGrid:self moveRows:draggedRows toIndex:dropRow];
