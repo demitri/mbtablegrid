@@ -1284,6 +1284,17 @@ NSString *MBTableGridRowDataType = @"mbtablegrid.pasteboard.row";
 	else {
 		self.numberOfRows = 0;
 	}
+	
+	// Drop selected columns and rows that no longer exist; a selection left over from
+	// a larger table would be drawn from cell frames past the end of the grid.
+	NSUInteger numberOfColumns = _numberOfColumns;
+	NSUInteger numberOfRows = _numberOfRows;
+	selectedColumnIndexes = [selectedColumnIndexes indexesPassingTest:^BOOL(NSUInteger idx, BOOL *stop) {
+		return idx < numberOfColumns;
+	}];
+	selectedRowIndexes = [selectedRowIndexes indexesPassingTest:^BOOL(NSUInteger idx, BOOL *stop) {
+		return idx < numberOfRows;
+	}];
     
     [self populateColumnInfo];
 
