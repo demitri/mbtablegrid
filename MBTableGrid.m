@@ -580,8 +580,8 @@ NSString *MBTableGridRowDataType = @"mbtablegrid.pasteboard.row";
 	NSUInteger column = [self.selectedColumnIndexes firstIndex];
 	NSUInteger row = [self.selectedRowIndexes firstIndex];
 
-	// There is nothing to move without a selection
-	if (column == NSNotFound || row == NSNotFound) {
+	// There is nothing to move without a selection (which may be nil, so check counts: [nil firstIndex] is 0, not NSNotFound)
+	if ([self.selectedColumnIndexes count] == 0 || [self.selectedRowIndexes count] == 0) {
 		NSBeep();
 		return;
 	}
@@ -630,7 +630,7 @@ NSString *MBTableGridRowDataType = @"mbtablegrid.pasteboard.row";
 	NSUInteger lastRow = [self.selectedRowIndexes lastIndex];
 
 	// There is nothing to extend without a selection
-	if (firstRow == NSNotFound || [self.selectedColumnIndexes count] == 0) {
+	if ([self.selectedRowIndexes count] == 0 || [self.selectedColumnIndexes count] == 0) {
 		NSBeep();
 		return;
 	}
@@ -673,8 +673,8 @@ NSString *MBTableGridRowDataType = @"mbtablegrid.pasteboard.row";
 	NSUInteger column = [self.selectedColumnIndexes firstIndex];
 	NSUInteger row = [self.selectedRowIndexes firstIndex];
 
-	// There is nothing to move without a selection
-	if (column == NSNotFound || row == NSNotFound) {
+	// There is nothing to move without a selection (which may be nil, so check counts: [nil firstIndex] is 0, not NSNotFound)
+	if ([self.selectedColumnIndexes count] == 0 || [self.selectedRowIndexes count] == 0) {
 		NSBeep();
 		return;
 	}
@@ -709,7 +709,7 @@ NSString *MBTableGridRowDataType = @"mbtablegrid.pasteboard.row";
 	NSUInteger lastRow = [self.selectedRowIndexes lastIndex];
 
 	// There is nothing to extend without a selection
-	if (firstRow == NSNotFound || [self.selectedColumnIndexes count] == 0) {
+	if ([self.selectedRowIndexes count] == 0 || [self.selectedColumnIndexes count] == 0) {
 		NSBeep();
 		return;
 	}
@@ -753,8 +753,8 @@ NSString *MBTableGridRowDataType = @"mbtablegrid.pasteboard.row";
 	NSUInteger column = [self.selectedColumnIndexes firstIndex];
 	NSUInteger row = [self.selectedRowIndexes firstIndex];
 
-	// There is nothing to move without a selection
-	if (column == NSNotFound || row == NSNotFound) {
+	// There is nothing to move without a selection (which may be nil, so check counts: [nil firstIndex] is 0, not NSNotFound)
+	if ([self.selectedColumnIndexes count] == 0 || [self.selectedRowIndexes count] == 0) {
 		NSBeep();
 		return;
 	}
@@ -805,7 +805,7 @@ NSString *MBTableGridRowDataType = @"mbtablegrid.pasteboard.row";
 	NSUInteger lastColumn = [self.selectedColumnIndexes lastIndex];
 
 	// There is nothing to extend without a selection
-	if (firstColumn == NSNotFound || [self.selectedRowIndexes count] == 0) {
+	if ([self.selectedColumnIndexes count] == 0 || [self.selectedRowIndexes count] == 0) {
 		NSBeep();
 		return;
 	}
@@ -849,8 +849,8 @@ NSString *MBTableGridRowDataType = @"mbtablegrid.pasteboard.row";
 	NSUInteger column = [self.selectedColumnIndexes firstIndex];
 	NSUInteger row = [self.selectedRowIndexes firstIndex];
 
-	// There is nothing to move without a selection
-	if (column == NSNotFound || row == NSNotFound) {
+	// There is nothing to move without a selection (which may be nil, so check counts: [nil firstIndex] is 0, not NSNotFound)
+	if ([self.selectedColumnIndexes count] == 0 || [self.selectedRowIndexes count] == 0) {
 		NSBeep();
 		return;
 	}
@@ -901,7 +901,7 @@ NSString *MBTableGridRowDataType = @"mbtablegrid.pasteboard.row";
 	NSUInteger lastColumn = [self.selectedColumnIndexes lastIndex];
 
 	// There is nothing to extend without a selection
-	if (firstColumn == NSNotFound || [self.selectedRowIndexes count] == 0) {
+	if ([self.selectedColumnIndexes count] == 0 || [self.selectedRowIndexes count] == 0) {
 		NSBeep();
 		return;
 	}
