@@ -2581,8 +2581,13 @@ NSString * const MBTableGridTrackingPartKey = @"part";
 	if (cachedRectValue) {
 		columnRect = cachedRectValue.rectValue;
 	} else {
-		float x = 0;
-		for (NSUInteger i=0; i < columnIndex + 1; i++) {
+		// Start from the nearest cached column to the left rather than from column 0;
+		// otherwise filling the cache column by column after it's cleared is O(N^2).
+		NSUInteger firstColumn = columnIndex;
+		while (firstColumn > 0 && _tableGrid.columnRects[@(firstColumn - 1)] == nil)
+			firstColumn--;
+		float x = (firstColumn == 0) ? 0 : NSMaxX(_tableGrid.columnRects[@(firstColumn - 1)].rectValue);
+		for (NSUInteger i=firstColumn; i < columnIndex + 1; i++) {
 			cachedRectValue = _tableGrid.columnRects[@(i)];
 			if (cachedRectValue == nil) {
 				NSRect columnRect = NSMakeRect(x, 0, [_tableGrid _widthForColumn:i] + self.gridLineThickness, self.frame.size.height);
