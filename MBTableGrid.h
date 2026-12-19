@@ -109,10 +109,10 @@ typedef enum {
  */
 @interface MBTableGrid : NSControl <NSDraggingSource, NSDraggingDestination> {
 	/* Data Source */
-	IBOutlet id <MBTableGridDataSource> __unsafe_unretained dataSource;
+	IBOutlet id <MBTableGridDataSource> __weak dataSource;
 	
 	/* Delegate */
-	IBOutlet id <MBTableGridDelegate> __unsafe_unretained delegate;
+	IBOutlet id <MBTableGridDelegate> __weak delegate;
 	
 	/* Headers */
 	NSScrollView *columnHeaderScrollView;
@@ -391,7 +391,7 @@ cells. A cell can individually override this behavior. */
  *
  * @see			delegate
  */
-@property(unsafe_unretained) id <MBTableGridDataSource> dataSource;
+@property(weak) id <MBTableGridDataSource> dataSource;
 
 /**
  * @brief		The object that acts as the delegate of the 
@@ -402,7 +402,7 @@ cells. A cell can individually override this behavior. */
  *
  * @see			dataSource
  */
-@property(nonatomic, unsafe_unretained) id <MBTableGridDelegate> delegate;
+@property(nonatomic, weak) id <MBTableGridDelegate> delegate;
 
 /**
  * @}
