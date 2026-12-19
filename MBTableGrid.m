@@ -1121,7 +1121,12 @@ NSString *MBTableGridRowDataType = @"mbtablegrid.pasteboard.row";
 			return NSDragOperationNone;
 		}
 
-		NSIndexSet *draggedColumns = (NSIndexSet *)[NSKeyedUnarchiver unarchiveObjectWithData:columnData];
+		NSIndexSet *draggedColumns = [NSKeyedUnarchiver unarchivedObjectOfClass:[NSIndexSet class] fromData:columnData error:NULL];
+
+		// refuse a drop whose column data can't be read
+		if (draggedColumns == nil) {
+			return NSDragOperationNone;
+		}
 
 		BOOL canDrop = NO;
 		if ([self.dataSource respondsToSelector:@selector(tableGrid:canMoveColumns:toIndex:)]) {
@@ -1147,7 +1152,12 @@ NSString *MBTableGridRowDataType = @"mbtablegrid.pasteboard.row";
 			return NSDragOperationNone;
 		}
 
-		NSIndexSet *draggedRows = (NSIndexSet *)[NSKeyedUnarchiver unarchiveObjectWithData:rowData];
+		NSIndexSet *draggedRows = [NSKeyedUnarchiver unarchivedObjectOfClass:[NSIndexSet class] fromData:rowData error:NULL];
+
+		// refuse a drop whose row data can't be read
+		if (draggedRows == nil) {
+			return NSDragOperationNone;
+		}
 
 		BOOL canDrop = NO;
 		if ([self.dataSource respondsToSelector:@selector(tableGrid:canMoveRows:toIndex:)]) {
@@ -1218,7 +1228,10 @@ NSString *MBTableGridRowDataType = @"mbtablegrid.pasteboard.row";
 		// If we're dragging a column
 		if ([self.dataSource respondsToSelector:@selector(tableGrid:moveColumns:toIndex:)]) {
 			// Get which columns are being dragged
-			NSIndexSet *draggedColumns = (NSIndexSet *)[NSKeyedUnarchiver unarchiveObjectWithData:columnData];
+			NSIndexSet *draggedColumns = [NSKeyedUnarchiver unarchivedObjectOfClass:[NSIndexSet class] fromData:columnData error:NULL];
+			if (draggedColumns == nil) {
+				return NO; // refuse a drop whose column data can't be read
+			}
 
 			// Get the index to move the columns to
 			NSUInteger dropColumn = [self _dropColumnForPoint:mouseLocation];
@@ -1250,7 +1263,10 @@ NSString *MBTableGridRowDataType = @"mbtablegrid.pasteboard.row";
 		// If we're dragging a row
 		if ([self.dataSource respondsToSelector:@selector(tableGrid:moveRows:toIndex:)]) {
 			// Get which rows are being dragged
-			NSIndexSet *draggedRows = (NSIndexSet *)[NSKeyedUnarchiver unarchiveObjectWithData:rowData];
+			NSIndexSet *draggedRows = [NSKeyedUnarchiver unarchivedObjectOfClass:[NSIndexSet class] fromData:rowData error:NULL];
+			if (draggedRows == nil) {
+				return NO; // refuse a drop whose row data can't be read
+			}
 
 			// Get the index to move the rows to
 			NSUInteger dropRow = [self _dropRowForPoint:mouseLocation];
@@ -1818,7 +1834,9 @@ NSString *MBTableGridRowDataType = @"mbtablegrid.pasteboard.row";
 	NSRect firstSelectedColumn = [self rectOfColumn:[self.selectedColumnIndexes firstIndex]];
 	NSPoint location = firstSelectedColumn.origin;
     
-    NSData *data = [NSKeyedArchiver archivedDataWithRootObject:self.selectedColumnIndexes];
+    NSError *error = nil;
+    NSData *data = [NSKeyedArchiver archivedDataWithRootObject:self.selectedColumnIndexes requiringSecureCoding:YES error:&error];
+    NSAssert(data != nil, @"Could not archive the selected columns: %@", error);
     NSPasteboardItem *pbItem = [[NSPasteboardItem alloc] initWithPasteboardPropertyList:data ofType:MBTableGridColumnDataType];
     NSDraggingItem *item = [[NSDraggingItem alloc] initWithPasteboardWriter:pbItem];
     
@@ -1835,7 +1853,9 @@ NSString *MBTableGridRowDataType = @"mbtablegrid.pasteboard.row";
 	NSRect firstSelectedRow = [self rectOfRow:[self.selectedRowIndexes firstIndex]];
 	NSPoint location = firstSelectedRow.origin;
     
-    NSData *data = [NSKeyedArchiver archivedDataWithRootObject:self.selectedRowIndexes];
+    NSError *error = nil;
+    NSData *data = [NSKeyedArchiver archivedDataWithRootObject:self.selectedRowIndexes requiringSecureCoding:YES error:&error];
+    NSAssert(data != nil, @"Could not archive the selected rows: %@", error);
     NSPasteboardItem *pbItem = [[NSPasteboardItem alloc] initWithPasteboardPropertyList:data ofType:MBTableGridRowDataType];
     NSDraggingItem *item = [[NSDraggingItem alloc] initWithPasteboardWriter:pbItem];
     
