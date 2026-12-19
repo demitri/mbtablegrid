@@ -536,6 +536,10 @@ NSString * const MBTableGridTrackingPartKey = @"part";
 	[[NSColor whiteColor] set];
 	NSRectFill(rect);
 	
+	// An empty grid has no cells, grid lines, or selection to draw.
+	if (_tableGrid.numberOfColumns == 0 || _tableGrid.numberOfRows == 0)
+		return;
+	
 //	[self _updateCellSubviewsInRect:rect];
 	
 	NSRect visibleRect = [self.superview convertRect:self.superview.bounds toView:self]; // convert clip view rect to this view
@@ -1414,10 +1418,14 @@ NSString * const MBTableGridTrackingPartKey = @"part";
 		documentWidth += [_tableGrid _widthForColumn:i];
 	}
 	
-	// add thickness of grid lines
-	documentWidth += (float)(_tableGrid.numberOfColumns - 1) * self.gridLineThickness + self.gridLineThickness; // add extra grid thickness for right border
+	// add thickness of grid lines (none in an empty dimension; "count - 1" would underflow)
+	if (_tableGrid.numberOfColumns > 0)
+		documentWidth += (float)(_tableGrid.numberOfColumns - 1) * self.gridLineThickness + self.gridLineThickness; // add extra grid thickness for right border
 	
-	self.heightConstraint.constant = self.rowHeight * _tableGrid.numberOfRows + (float)(_tableGrid.numberOfRows - 1) * self.gridLineThickness;
+	if (_tableGrid.numberOfRows > 0)
+		self.heightConstraint.constant = self.rowHeight * _tableGrid.numberOfRows + (float)(_tableGrid.numberOfRows - 1) * self.gridLineThickness;
+	else
+		self.heightConstraint.constant = 0;
 	self.widthConstraint.constant = documentWidth;
 	self.needsLayout = YES;
 	//[self _updateCellSubviewsInRect:self.enclosingScrollView.documentVisibleRect];
@@ -1443,10 +1451,9 @@ NSString * const MBTableGridTrackingPartKey = @"part";
 	// Determine min/max row columns
 	// -----------------------------
 	if (_tableGrid.numberOfColumns == 0 || _tableGrid.numberOfRows == 0) {
-		minCol = 0;
-		maxCol = 0;
-		minRow = 0;
-		maxRow = 0;
+		// an empty grid has no visible columns or rows
+		return @[[NSValue valueWithRange:NSMakeRange(0, 0)],
+				 [NSValue valueWithRange:NSMakeRange(0, 0)]];
 	} else {
 		// get row, column from given rect
 		//
@@ -1598,7 +1605,8 @@ NSString * const MBTableGridTrackingPartKey = @"part";
 		}
 	}
 	
-	if (_tableGrid.numberOfColumns == 0)
+	// An empty grid has no cells; with columns but no rows, asking for row 0 would ask the delegate for a row that doesn't exist.
+	if (_tableGrid.numberOfColumns == 0 || _tableGrid.numberOfRows == 0)
 		return;
 	
 	// Iterate over all visible columns.

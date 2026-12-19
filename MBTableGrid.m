@@ -1291,12 +1291,17 @@ NSString *MBTableGridRowDataType = @"mbtablegrid.pasteboard.row";
 	[self.contentView resetDocumentView];
 	
 	// Update the content view's size
-    NSUInteger lastColumn = (_numberOfColumns > 0) ? _numberOfColumns-1 : 0;
-    NSUInteger lastRow = (_numberOfRows > 0) ? _numberOfRows-1 : 0;
-	NSRect bottomRightCellFrame = [_contentView frameOfCellAtColumn:lastColumn row:lastRow];
+	// (an empty dimension has zero size - there is no cell to measure, and
+	// asking the content view for the frame of column 0 asserts when there are no columns)
+	CGFloat contentWidth = 0;
+	CGFloat contentHeight = 0;
+	if (_numberOfColumns > 0)
+		contentWidth = NSMaxX([_contentView frameOfCellAtColumn:_numberOfColumns-1 row:0]);
+	if (_numberOfRows > 0)
+		contentHeight = NSMaxY([_contentView rectOfRow:_numberOfRows-1]);
 
 	NSRect contentRect = NSMakeRect(_contentView.frame.origin.x, _contentView.frame.origin.y,
-									NSMaxX(bottomRightCellFrame), NSMaxY(bottomRightCellFrame));
+									contentWidth, contentHeight);
 	[_contentView setFrameSize:contentRect.size];
 
 	// Update the column header view's size
