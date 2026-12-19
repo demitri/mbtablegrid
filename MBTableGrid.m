@@ -1392,12 +1392,18 @@ NSString *MBTableGridRowDataType = @"mbtablegrid.pasteboard.row";
 	// a larger table would be drawn from cell frames past the end of the grid.
 	NSUInteger numberOfColumns = _numberOfColumns;
 	NSUInteger numberOfRows = _numberOfRows;
+	NSUInteger selectedColumnCount = [selectedColumnIndexes count];
+	NSUInteger selectedRowCount = [selectedRowIndexes count];
 	selectedColumnIndexes = [selectedColumnIndexes indexesPassingTest:^BOOL(NSUInteger idx, BOOL *stop) {
 		return idx < numberOfColumns;
 	}];
 	selectedRowIndexes = [selectedRowIndexes indexesPassingTest:^BOOL(NSUInteger idx, BOOL *stop) {
 		return idx < numberOfRows;
 	}];
+	// (indexes are only ever removed here, so a changed count means a changed selection)
+	if ([selectedColumnIndexes count] != selectedColumnCount || [selectedRowIndexes count] != selectedRowCount) {
+		[[NSNotificationCenter defaultCenter] postNotificationName:MBTableGridDidChangeSelectionNotification object:self];
+	}
     
     [self populateColumnInfo];
 
