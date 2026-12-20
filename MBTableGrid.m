@@ -1131,6 +1131,10 @@ NSString *MBTableGridRowDataType = @"mbtablegrid.pasteboard.row";
 			NSUInteger dropColumn = [self columnAtPoint:mouseLocation];
 			NSUInteger dropRow = [self rowAtPoint:mouseLocation];
 
+			// No cell here (e.g. right of the last column): don't offer the drop to the data source
+			if (dropColumn == NSNotFound || dropRow == NSNotFound)
+				return NSDragOperationNone;
+
 			NSDragOperation dragOperation = [self.dataSource tableGrid:self validateDrop:sender proposedColumn:dropColumn row:dropRow];
 
 			// If the drag is okay, highlight the appropriate cell
@@ -1218,6 +1222,10 @@ NSString *MBTableGridRowDataType = @"mbtablegrid.pasteboard.row";
 		if ([self.dataSource respondsToSelector:@selector(tableGrid:validateDrop:proposedColumn:row:)]) {
 			NSUInteger dropColumn = [self columnAtPoint:mouseLocation];
 			NSUInteger dropRow = [self rowAtPoint:mouseLocation];
+
+			// No cell here (e.g. right of the last column): don't offer the drop to the data source
+			if (dropColumn == NSNotFound || dropRow == NSNotFound)
+				return NSDragOperationNone;
 
 			[_contentView _setDraggingColumnOrRow:NO];
 
@@ -1346,6 +1354,10 @@ NSString *MBTableGridRowDataType = @"mbtablegrid.pasteboard.row";
 		if ([self.dataSource respondsToSelector:@selector(tableGrid:acceptDrop:column:row:)]) {
 			NSUInteger dropColumn = [self columnAtPoint:mouseLocation];
 			NSUInteger dropRow = [self rowAtPoint:mouseLocation];
+
+			// No cell here (e.g. right of the last column): don't offer the drop to the data source
+			if (dropColumn == NSNotFound || dropRow == NSNotFound)
+				return NO;
 
 			// Pass the drag to the data source
 			BOOL didPerformDrag = [self.dataSource tableGrid:self acceptDrop:sender column:dropColumn row:dropRow];
