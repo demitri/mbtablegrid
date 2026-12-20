@@ -1535,7 +1535,9 @@ NSString *MBTableGridRowDataType = @"mbtablegrid.pasteboard.row";
 	//if (aPoint.x > self.contentView.frame.size.width - 1 && aPoint.x < self.contentView.frame.size.width + 5)
 	//	return _numberOfColumns - 1;
 	
-	NSAssert(FALSE, @"column not found");
+	// No column here: e.g. a click on the column header to the right of the last
+	// column (the header is wider than the content by the scroller's width).
+	// Callers handle NSNotFound.
 	return NSNotFound;
 	
 	// This fails when the point value lies between pixels.

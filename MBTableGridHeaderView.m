@@ -238,7 +238,7 @@ NSString* kAutosavedColumnHiddenKey = @"AutosavedColumnHidden";
 	NSInteger row = [self.tableGrid rowAtPoint:loc];
 
 	if([theEvent clickCount] == 2 && !rightMouse) {
-		if ([self.tableGrid.delegate respondsToSelector:@selector(tableGrid:didDoubleClickColumn:)])
+		if (column != NSNotFound && [self.tableGrid.delegate respondsToSelector:@selector(tableGrid:didDoubleClickColumn:)])
 			[self.tableGrid.delegate tableGrid:self.tableGrid didDoubleClickColumn:column];
 	}
 	else {
@@ -263,12 +263,12 @@ NSString* kAutosavedColumnHiddenKey = @"AutosavedColumnHidden";
 					//
 					if (self.orientation == MBTableHeaderHorizontalOrientation)
 					{
-						mouseDownItem = column;
+						mouseDownItem = (column == NSNotFound) ? -1 : column; // -1: no item (see mouseDragged:)
 						
 						if ([self.tableGrid.selectedColumnIndexes containsIndex:column] && self.tableGrid.selectedRowIndexes.count == self.tableGrid.numberOfRows) {
 							// Allow the user to drag the column
 							shouldDragItems = YES;
-						} else {
+						} else if (column != NSNotFound) {
 							if (self.headerIsSelectable) {
 								self.tableGrid.selectedColumnIndexes = [NSIndexSet indexSetWithIndex:column];
 								// Select every row
@@ -277,12 +277,12 @@ NSString* kAutosavedColumnHiddenKey = @"AutosavedColumnHidden";
 						}
 					}
 					else if (self.orientation == MBTableHeaderVerticalOrientation) {
-						mouseDownItem = row;
+						mouseDownItem = (row == NSNotFound) ? -1 : row;
 						
 						if ([self.tableGrid.selectedRowIndexes containsIndex:row] && self.tableGrid.selectedColumnIndexes.count == self.tableGrid.numberOfColumns) {
 							// Allow the user to drag the row
 							shouldDragItems = YES;
-						} else {
+						} else if (row != NSNotFound) {
 							if (self.headerIsSelectable) {
 								self.tableGrid.selectedRowIndexes = [NSIndexSet indexSetWithIndex:row];
 								// Select every column
@@ -378,7 +378,7 @@ NSString* kAutosavedColumnHiddenKey = @"AutosavedColumnHidden";
             }
             
             // If there's nothing under the mouse, bail out (something went wrong)
-            if (itemUnderMouse < 0)
+            if (itemUnderMouse < 0 || itemUnderMouse == NSNotFound)
                 return;
             
             // Calculate the range of items to select
