@@ -1135,8 +1135,9 @@ NSString *MBTableGridRowDataType = @"mbtablegrid.pasteboard.row";
 			NSUInteger dropColumn = [self columnAtPoint:mouseLocation];
 			NSUInteger dropRow = [self rowAtPoint:mouseLocation];
 
-			// No cell here (e.g. right of the last column): don't offer the drop to the data source
-			if (dropColumn == NSNotFound || dropRow == NSNotFound)
+			// No cell here (e.g. right of the last column, or rowAtPoint: one past the last row):
+			// don't offer the drop to the data source. NSNotFound is also >= the counts.
+			if (dropColumn >= _numberOfColumns || dropRow >= _numberOfRows)
 				return NSDragOperationNone;
 
 			NSDragOperation dragOperation = [self.dataSource tableGrid:self validateDrop:sender proposedColumn:dropColumn row:dropRow];
@@ -1227,9 +1228,13 @@ NSString *MBTableGridRowDataType = @"mbtablegrid.pasteboard.row";
 			NSUInteger dropColumn = [self columnAtPoint:mouseLocation];
 			NSUInteger dropRow = [self rowAtPoint:mouseLocation];
 
-			// No cell here (e.g. right of the last column): don't offer the drop to the data source
-			if (dropColumn == NSNotFound || dropRow == NSNotFound)
+			// No cell here (e.g. right of the last column, or rowAtPoint: one past the last row):
+			// don't offer the drop to the data source. NSNotFound is also >= the counts.
+			if (dropColumn >= _numberOfColumns || dropRow >= _numberOfRows) {
+				[_contentView _setDropColumn:NSNotFound];
+				[_contentView _setDropRow:NSNotFound];
 				return NSDragOperationNone;
+			}
 
 			[_contentView _setDraggingColumnOrRow:NO];
 
@@ -1239,6 +1244,11 @@ NSString *MBTableGridRowDataType = @"mbtablegrid.pasteboard.row";
 			if (dragOperation != NSDragOperationNone) {
 				[_contentView _setDropColumn:dropColumn];
 				[_contentView _setDropRow:dropRow];
+			}
+			else {
+				// refused: clear any cell highlighted by an earlier update
+				[_contentView _setDropColumn:NSNotFound];
+				[_contentView _setDropRow:NSNotFound];
 			}
 
 			return dragOperation;
@@ -1359,8 +1369,9 @@ NSString *MBTableGridRowDataType = @"mbtablegrid.pasteboard.row";
 			NSUInteger dropColumn = [self columnAtPoint:mouseLocation];
 			NSUInteger dropRow = [self rowAtPoint:mouseLocation];
 
-			// No cell here (e.g. right of the last column): don't offer the drop to the data source
-			if (dropColumn == NSNotFound || dropRow == NSNotFound)
+			// No cell here (e.g. right of the last column, or rowAtPoint: one past the last row):
+			// don't offer the drop to the data source. NSNotFound is also >= the counts.
+			if (dropColumn >= _numberOfColumns || dropRow >= _numberOfRows)
 				return NO;
 
 			// Pass the drag to the data source
