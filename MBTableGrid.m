@@ -1167,6 +1167,7 @@ NSString *MBTableGridRowDataType = @"mbtablegrid.pasteboard.row";
 		NSUInteger dropColumn = [self _dropColumnForPoint:mouseLocation];
 
 		if (dropColumn == NSNotFound) {
+			[_contentView _setDropColumn:NSNotFound]; // clear an indicator from an earlier update
 			return NSDragOperationNone;
 		}
 
@@ -1198,6 +1199,7 @@ NSString *MBTableGridRowDataType = @"mbtablegrid.pasteboard.row";
 		NSUInteger dropRow = [self _dropRowForPoint:mouseLocation];
 
 		if (dropRow == NSNotFound) {
+			[_contentView _setDropRow:NSNotFound]; // clear an indicator from an earlier update
 			return NSDragOperationNone;
 		}
 
