@@ -499,7 +499,8 @@ NSString *MBTableGridRowDataType = @"mbtablegrid.pasteboard.row";
 	}
 	else {
 		// The delegate doesn't copy, so copy the selected cells as tab-separated text,
-		// one line per row (each value as its description, so non-strings copy too).
+		// one line per row (each value as its description, so non-strings copy too;
+		// see _tabularTextField: for quoting).
 		if ([selectedColumns count] == 0 || [selectedRows count] == 0) {
 			NSBeep();
 			return;
@@ -510,7 +511,7 @@ NSString *MBTableGridRowDataType = @"mbtablegrid.pasteboard.row";
 			for (NSUInteger column = [selectedColumns firstIndex]; column != NSNotFound; column = [selectedColumns indexGreaterThanIndex:column]) {
 				id value = [self _objectValueForColumn:column row:row];
 				if (value) {
-					[string appendString:[value description]];
+					[string appendString:[self _tabularTextField:[value description]]];
 				}
 				if (column != [selectedColumns lastIndex]) {
 					[string appendString:@"\t"];
@@ -526,6 +527,16 @@ NSString *MBTableGridRowDataType = @"mbtablegrid.pasteboard.row";
 		[pboard setString:string forType:NSPasteboardTypeTabularText];
 		[pboard setString:string forType:NSPasteboardTypeString];
 	}
+}
+
+// A field of tab-separated text: a value containing a tab, a line break or a
+// double quote is wrapped in double quotes, with each double quote inside it
+// doubled. Numbers and Excel read this back as one cell.
+- (NSString*)_tabularTextField:(NSString*)value {
+	NSCharacterSet *specialCharacters = [NSCharacterSet characterSetWithCharactersInString:@"\t\n\r\""];
+	if ([value rangeOfCharacterFromSet:specialCharacters].location == NSNotFound)
+		return value;
+	return [NSString stringWithFormat:@"\"%@\"", [value stringByReplacingOccurrencesOfString:@"\"" withString:@"\"\""]];
 }
 
 - (void)paste:(id)sender {
