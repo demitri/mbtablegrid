@@ -59,6 +59,7 @@ NSString* kAutosavedColumnHiddenKey = @"AutosavedColumnHidden";
 		
 		// We haven't clicked any item
 		mouseDownItem = -1;
+		draggingColumnIndex = NSNotFound; // no column being resized
 		
 		// Initially, we're not dragging anything
 		shouldDragItems = NO;
@@ -328,6 +329,11 @@ NSString* kAutosavedColumnHiddenKey = @"AutosavedColumnHidden";
 	    
     if (canResize) {
         
+        // No column to resize: the mouse went down at no column, or canResize was
+        // set by a column edge during this drag (see _mouseDown:right:).
+        if (draggingColumnIndex == NSNotFound)
+            return;
+        
         [[NSCursor resizeLeftRightCursor] set];
         [[self window] disableCursorRects];
         
@@ -412,6 +418,7 @@ NSString* kAutosavedColumnHiddenKey = @"AutosavedColumnHidden";
 		
         isResizing = NO;
         canResize = NO; // mouseExited: may never come after a resize (the tracking areas are rebuilt as the column redraws)
+        draggingColumnIndex = NSNotFound;
 		
         [self.window enableCursorRects];
         [self.window resetCursorRects];
