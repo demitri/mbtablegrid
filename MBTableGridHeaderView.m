@@ -327,7 +327,7 @@ NSString* kAutosavedColumnHiddenKey = @"AutosavedColumnHidden";
 	CGFloat deltaX = fabs(loc.x - mouseDownLocation.x);
 	CGFloat deltaY = fabs(loc.y - mouseDownLocation.y);
 	    
-    if (canResize) {
+    if (isResizing) { // a resize in progress (canResize only means the pointer is over a column edge)
         
         // No column to resize: the mouse went down at no column, or canResize was
         // set by a column edge during this drag (see _mouseDown:right:).
@@ -408,7 +408,7 @@ NSString* kAutosavedColumnHiddenKey = @"AutosavedColumnHidden";
 
 - (void)mouseUp:(NSEvent *)theEvent
 {
-    if (canResize) {
+    if (isResizing) { // a resize in progress (canResize only means the pointer is over a column edge)
 		
 		// if we have an autosaveName, store a dictionary of column widths.
 		
