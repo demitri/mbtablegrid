@@ -533,7 +533,11 @@ NSString *MBTableGridRowDataType = @"mbtablegrid.pasteboard.row";
 // double quote is wrapped in double quotes, with each double quote inside it
 // doubled. Numbers and Excel read this back as one cell.
 - (NSString*)_tabularTextField:(NSString*)value {
-	NSCharacterSet *specialCharacters = [NSCharacterSet characterSetWithCharactersInString:@"\t\n\r\""];
+	static NSCharacterSet *specialCharacters = nil;
+	static dispatch_once_t onceToken;
+	dispatch_once(&onceToken, ^{
+		specialCharacters = [NSCharacterSet characterSetWithCharactersInString:@"\t\n\r\""];
+	});
 	if ([value rangeOfCharacterFromSet:specialCharacters].location == NSNotFound)
 		return value;
 	return [NSString stringWithFormat:@"\"%@\"", [value stringByReplacingOccurrencesOfString:@"\"" withString:@"\"\""]];
