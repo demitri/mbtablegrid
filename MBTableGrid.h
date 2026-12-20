@@ -521,8 +521,9 @@ cells. A cell can individually override this behavior. */
  *
  * @param		aPoint		A point in the coordinate system of the receiver.
  *
- * @return		The index of the column \c aPoint lies in, or \c NSNotFound if \c aPoint
- *				lies outside the receiver's bounds.
+ * @return		The index of the column \c aPoint lies in, or \c NSNotFound if no column
+ *				lies under \c aPoint (outside the receiver's bounds, or to the right of
+ *				the last column).
  *
  * @see			rowAtPoint:
  */

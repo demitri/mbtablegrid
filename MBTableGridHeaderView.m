@@ -246,7 +246,7 @@ NSString* kAutosavedColumnHiddenKey = @"AutosavedColumnHidden";
 			// Set resize column index
 			draggingColumnIndex = [self.tableGrid columnAtPoint:[self convertPoint:NSMakePoint(loc.x - 3, loc.y) toView:self.tableGrid]];
 			lastMouseDraggingLocation = loc;
-			isResizing = YES;
+			isResizing = (draggingColumnIndex != NSNotFound); // no column to resize at that point
 			
 		} else {
 		
