@@ -329,8 +329,7 @@ NSString* kAutosavedColumnHiddenKey = @"AutosavedColumnHidden";
 	    
     if (isResizing) { // a resize in progress (canResize only means the pointer is over a column edge)
         
-        // No column to resize: the mouse went down at no column, or canResize was
-        // set by a column edge during this drag (see _mouseDown:right:).
+        // Defensive: isResizing is only set when _mouseDown:right: found a column.
         if (draggingColumnIndex == NSNotFound)
             return;
         
